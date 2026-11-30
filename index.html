@@ -76,6 +76,12 @@
       padding: 18px 20px;
     }
 
+    .grid-wide .plan-card {
+      max-width: none;
+      width: 100%;
+      padding: 24px 28px;
+    }
+
     .plan-meta {
       display: flex;
       justify-content: space-between;
@@ -446,6 +452,7 @@
         <div class="flex items-center gap-2 flex-wrap">
           <div class="inline-flex rounded-xl bg-[var(--bg-soft)] p-1 border border-[var(--line-soft)]">
             <button id="btnLayoutSingle" type="button" onclick="setGridLayoutMode('single')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1c3d5a] text-white transition cursor-pointer">單欄舒適</button>
+            <button id="btnLayoutWide" type="button" onclick="setGridLayoutMode('wide')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-[#1c4b72] hover:bg-white/60 transition cursor-pointer">單欄全寬</button>
             <button id="btnLayoutTriple" type="button" onclick="setGridLayoutMode('triple')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-[#1c4b72] hover:bg-white/60 transition cursor-pointer">三欄總覽</button>
           </div>
           <button type="button" onclick="clearSearch()" class="px-3 py-2 rounded-xl text-xs font-bold bg-[var(--bg-soft)] hover:bg-slate-200/70 text-[var(--ink-sub)] border border-[var(--line-soft)] cursor-pointer">重設條件</button>
@@ -4186,7 +4193,7 @@
     function loadGridLayoutMode() {
       try {
         const saved = localStorage.getItem(LAYOUT_STORAGE_KEY);
-        if (saved === 'single' || saved === 'triple') {
+        if (saved === 'single' || saved === 'wide' || saved === 'triple') {
           gridLayoutMode = saved;
         }
       } catch (e) {}
@@ -4194,7 +4201,7 @@
     }
 
     function setGridLayoutMode(mode) {
-      gridLayoutMode = mode === 'triple' ? 'triple' : 'single';
+      gridLayoutMode = ['single', 'wide', 'triple'].includes(mode) ? mode : 'single';
       try {
         localStorage.setItem(LAYOUT_STORAGE_KEY, gridLayoutMode);
       } catch (e) {}
@@ -4205,23 +4212,25 @@
     function syncGridLayoutUI() {
       const grid = document.getElementById('plansGrid');
       const btnSingle = document.getElementById('btnLayoutSingle');
+      const btnWide = document.getElementById('btnLayoutWide');
       const btnTriple = document.getElementById('btnLayoutTriple');
 
       if (grid) {
-        grid.className = gridLayoutMode === 'triple'
-          ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 grid-triple'
-          : 'grid grid-cols-1 gap-4';
-      }
-
-      if (btnSingle && btnTriple) {
         if (gridLayoutMode === 'triple') {
-          btnTriple.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1c3d5a] text-white transition cursor-pointer';
-          btnSingle.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-[#1c4b72] hover:bg-white/60 transition cursor-pointer';
+          grid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 grid-triple';
+        } else if (gridLayoutMode === 'wide') {
+          grid.className = 'grid grid-cols-1 gap-4 grid-wide';
         } else {
-          btnSingle.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1c3d5a] text-white transition cursor-pointer';
-          btnTriple.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-[#1c4b72] hover:bg-white/60 transition cursor-pointer';
+          grid.className = 'grid grid-cols-1 gap-4';
         }
       }
+
+      const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1c3d5a] text-white transition cursor-pointer';
+      const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs font-bold text-[#1c4b72] hover:bg-white/60 transition cursor-pointer';
+
+      if (btnSingle) btnSingle.className = gridLayoutMode === 'single' ? activeCls : inactiveCls;
+      if (btnWide) btnWide.className = gridLayoutMode === 'wide' ? activeCls : inactiveCls;
+      if (btnTriple) btnTriple.className = gridLayoutMode === 'triple' ? activeCls : inactiveCls;
     }
 
     function syncQuickChipUI() {
